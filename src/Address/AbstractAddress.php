@@ -6,6 +6,9 @@ use Exads\WalletAddressValidator\Address\Validator\ValidatorInterface;
 
 class AbstractAddress implements AddressInterface
 {
+    // Longer than any supported format; decoders are quadratic in input length.
+    public const MAX_ADDRESS_LENGTH = 130;
+
     /** @var string */
     public $symbol;
 
@@ -51,6 +54,10 @@ class AbstractAddress implements AddressInterface
 
     public function isValid(): bool
     {
+        if (strlen($this->address) > static::MAX_ADDRESS_LENGTH) {
+            return false;
+        }
+
         $validator = $this->getValidator();
         if ($validator instanceof ValidatorInterface) {
             return $validator->validate();

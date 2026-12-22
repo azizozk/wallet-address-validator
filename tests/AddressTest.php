@@ -3,6 +3,7 @@
 namespace Exads\WalletAddressValidator\Test;
 
 use PHPUnit\Framework\TestCase;
+use Exads\WalletAddressValidator\Address\Asset\Doge;
 use Exads\WalletAddressValidator\Address\Network;
 use Exads\WalletAddressValidator\AddressFactory;
 use Exads\WalletAddressValidator\Validator;
@@ -428,6 +429,32 @@ class AddressTest extends TestCase
             'TNGNYjStMYALYbCQBmwTb1rjgutUQtQYHC' => false,  // TRC20
             'TYMFxi9aTH5Wn72LMie1DfEtRYQXrdVpVk' => false, // TRC20
         ]));
+    }
+
+    public function testOversizedAddressIsRejected()
+    {
+        $this->tryAddresses('ADA', 'ADA', [
+            'DdzFF' . str_repeat('z', 10240) => false,
+        ]);
+        $this->tryAddresses('DOGE', 'DOGE', [
+            'D' . str_repeat('z', 10240) => false,
+        ]);
+    }
+
+    public function testLengthLimitIsCheckedBeforeTheValidator()
+    {
+        $address = new class ('DOGE', 'DOGE', 'DNC88K5AT9SJAxdzeCznyVuyusTEozCvVp') extends Doge {
+            public const MAX_ADDRESS_LENGTH = 10;
+        };
+
+        $this->assertFalse($address->isValid());
+    }
+
+    public function testLongValidAddressIsAccepted()
+    {
+        $this->tryAddresses('ADA', 'ADA', [
+            'DdzFFzCqrhsrcfeLYqFbWThXHLzK4PQnHoTtB2FJL7bHmkZ1xdtxnhGPe8KSL8xtihBXTW9PKeXR9vF1pcQQDHyHkDCUKMW5a3tSMXz9' => true,
+        ]);
     }
 
     protected function tryAddresses(string $symbol, string $network, array $addresses): void
